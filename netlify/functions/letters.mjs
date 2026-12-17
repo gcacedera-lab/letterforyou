@@ -1,0 +1,84 @@
+import { getStore } from "@netlify/blobs";
+
+export const config = { path: ["/api/letters", "/api/letters/*"] };
+
+const PAPERS = ["blush", "lilac", "rose", "orchid", "night"];
+const INKS = ["plum", "violet", "rose", "ivory"];
+const FONTS = ["caveat", "script", "kalam", "type"];
+const MAX_WALL = 60;
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+
+const clean = (v, max) => String(v ?? "").trim().slice(0, max);
+const pick = (v, list) => (list.includes(v) ? v : list[0]);
+
+export default async (req) => {
+  const store = getStore("letters");
+  const parts = new URL(req.url).pathname.split("/").filter(Boolean); // api, letters, slug?
+  const slug = parts[2];
+
+  try {
+    // Read one letter by its link
+    if (req.method === "GET" && slug) {
+      if (!/^[a-z0-9]{6,20}$/.test(slug)) return json({ error: "not found" }, 404);
+      const letter = await store.get("l-" + slug, { type: "json" });
+      return letter ? json(letter) : json({ error: "not found" }, 404);
+    }
+
+    // Letter wall: newest public letters
+    if (req.method === "GET") {
+      const wall = (await store.get("wall-index", { type: "json" })) || [];
+      return json(wall);
+    }
+
+    // Send a letter
+    if (req.method === "POST") {
+      const input = await req.json();
+      const body = clean(input.body, 3000);
+      if (!body) return json({ error: "Letter is empty" }, 400);
+
+      const music = clean(input.music_url, 200);
+      const yt = music.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([\w-]{11})/);
+
+      const letter = {
+        to_name: clean(input.to_name, 60),
+        from_name: clean(input.from_name, 60),
+        body,
+        paper: pick(input.paper, PAPERS),
+        ink: pick(input.ink, INKS),
+        font: pick(input.font, FONTS),
+        sticker: clean(input.sticker, 8),
+        music_url: yt ? `https://www.youtube.com/watch?v=${yt[1]}` : "",
+        is_public: input.is_public !== false,
+        created_at: new Date().toISOString(),
+      };
+
+      const newSlug = crypto.randomUUID().replace(/-/g, "").slice(0, 10);
+      await store.setJSON("l-" + newSlug, letter);
+
+      if (letter.is_public) {
+        const wall = (await store.get("wall-index", { type: "json" })) || [];
+        wall.unshift({
+          slug: newSlug,
+          to_name: letter.to_name,
+          body: letter.body.slice(0, 200),
+          paper: letter.paper,
+          ink: letter.ink,
+          font: letter.font,
+          sticker: letter.sticker,
+        });
+        await store.setJSON("wall-index", wall.slice(0, MAX_WALL));
+      }
+      return json({ slug: newSlug }, 201);
+    }
+
+    return json({ error: "Method not allowed" }, 405);
+  } catch (e) {
+    console.error(e);
+    return json({ error: "Server error" }, 500);
+  }
+};
