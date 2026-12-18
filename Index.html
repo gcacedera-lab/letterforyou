@@ -4,98 +4,130 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dear Someone — write a letter, share a link</title>
-<meta name="description" content="Write a letter, pick your paper and song, and send it with a link.">
+<meta name="description" content="Write a letter, pick your paper and song, and send it in an envelope with a link.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Dancing+Script:wght@500;700&family=Kalam:wght@400;700&family=Nunito:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Dancing+Script:wght@500;700&family=Kalam:wght@400;700&family=Nunito:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 :root{
-  --plum:#2a1346; --violet:#7c3aed; --orchid:#c084fc; --pink:#f472b6; --blush:#ffe4f1; --mist:#f3e8ff;
-  --paper:#ffe4f1; --ink:#3b1a5c; --hand:'Caveat',cursive;
+  --text:#5a4668; --mauve:#a48cbf; --rose:#e3b5c4; --cream:#fbf5f3;
+  --paper:#f7e3e8; --ink:#5a4668; --hand:'Caveat',cursive;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
-  margin:0; min-height:100vh; color:var(--plum);
-  font-family:'Nunito',system-ui,sans-serif; line-height:1.55;
+  margin:0; min-height:100vh; color:var(--text);
+  font-family:'Nunito',system-ui,sans-serif; line-height:1.6;
   background:
-    radial-gradient(900px 500px at 8% -5%, #f9a8d4aa, transparent 60%),
-    radial-gradient(800px 600px at 100% 10%, #a78bfaaa, transparent 60%),
-    linear-gradient(180deg,#fdf2f8,#ede9fe);
+    radial-gradient(700px 420px at 10% -5%, #f6d9e280, transparent 65%),
+    radial-gradient(700px 500px at 100% 15%, #d9cdf080, transparent 65%),
+    linear-gradient(170deg,#fcf1f3 0%,#f5eef7 55%,#ece7f5 100%);
   background-attachment:fixed;
 }
 a{color:inherit}
-.wrap{max-width:720px; margin:0 auto; padding:20px 16px 80px}
-nav{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:6px 0 18px}
-.brand{font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600; font-size:1.6rem; text-decoration:none; color:var(--plum)}
+.wrap{max-width:720px; margin:0 auto; padding:20px 16px 50px}
+nav{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:6px 0 20px}
+.brand{font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:500; font-size:1.7rem; text-decoration:none}
 .navlinks{display:flex; gap:8px}
 .pill{
-  border:1.5px solid var(--violet); color:var(--violet); background:#ffffffaa; border-radius:999px;
-  padding:7px 15px; font:700 .9rem 'Nunito',sans-serif; text-decoration:none; cursor:pointer;
+  border:1.5px solid #d3c5e2; color:#6f5a8a; background:#ffffffa6; border-radius:999px;
+  padding:7px 16px; font:700 .9rem 'Nunito',sans-serif; text-decoration:none; cursor:pointer;
 }
-.pill:hover{background:var(--violet); color:#fff}
-.pill.solid{background:linear-gradient(135deg,var(--pink),var(--violet)); color:#fff; border-color:transparent}
-.pill.solid:hover{filter:brightness(1.07)}
-h1{font-family:'Cormorant Garamond',serif; font-weight:600; font-size:clamp(2.2rem,8vw,3.4rem); line-height:1.05; margin:.2em 0 .15em}
+.pill:hover{background:#fff}
+.pill.solid{background:linear-gradient(135deg,#f2cdd8,#d3c5ea); color:#4a3760; border-color:transparent}
+.pill.solid:hover{filter:brightness(1.03)}
+.pill:disabled{opacity:.6; cursor:default}
+h1{font-family:'Cormorant Garamond',serif; font-weight:500; font-size:clamp(2.1rem,7.5vw,3.1rem); line-height:1.1; margin:.2em 0 .2em}
 .sub{margin:0 0 22px; opacity:.8}
 
-/* customizer */
-.tools{background:#ffffffb3; border:1.5px solid #e9d5ff; border-radius:20px; padding:14px; margin-bottom:18px; display:grid; gap:12px}
+/* soft tools */
+.tools{background:#ffffff99; border:1.5px solid #eadff0; border-radius:20px; padding:14px; margin-bottom:20px; display:grid; gap:12px}
 .row{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
-.row>b{font-size:.85rem; min-width:62px}
-.sw{width:30px; height:30px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1.5px #c4b5fd; cursor:pointer; padding:0}
-.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--violet)}
-.opt{border:1.5px solid #d8b4fe; background:#fff; border-radius:12px; padding:4px 11px; cursor:pointer; font-size:1.15rem; line-height:1.3}
-.opt[aria-pressed=true]{background:var(--violet); color:#fff; border-color:var(--violet)}
+.row>b{font-size:.85rem; min-width:62px; font-weight:700}
+.sw{width:30px; height:30px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1.5px #d8cce6; cursor:pointer; padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px #a48cbf}
+.opt{border:1.5px solid #dfd3ec; background:#fff; border-radius:12px; padding:4px 11px; cursor:pointer; font-size:1.15rem; line-height:1.3; color:var(--text)}
+.opt[aria-pressed=true]{background:#cdbfe3; border-color:#cdbfe3}
 .stk{font-size:1.3rem; padding:2px 8px}
 input[type=text],input[type=url]{
-  width:100%; border:1.5px solid #d8b4fe; border-radius:12px; padding:10px 12px; font:inherit; background:#fff; color:var(--plum)
+  width:100%; border:1.5px solid #e1d6ee; border-radius:12px; padding:10px 12px; font:inherit; background:#fff; color:var(--text)
 }
 label.chk{display:flex; gap:8px; align-items:flex-start; font-size:.9rem}
+.codecard{display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#ffffff80; border:1.5px dashed #d8cce6; border-radius:16px; padding:10px 12px; margin-bottom:20px}
+.codecard span{font-size:.92rem; flex:1 1 150px}
+.codecard input{flex:2 1 150px; min-width:0}
 
-/* the letter paper */
+/* paper */
 .paper{
   position:relative; background:var(--paper); color:var(--ink); font-family:var(--hand);
-  border-radius:6px 18px 6px 18px; padding:26px 22px 22px; margin:0 0 18px;
-  box-shadow:0 2px 0 #00000010, 0 18px 40px -18px #5b21b6aa;
-  background-image:repeating-linear-gradient(transparent 0 35px, #00000014 35px 36px);
+  border-radius:6px 16px 6px 16px; padding:26px 22px 22px; margin:0 0 18px;
+  box-shadow:0 18px 40px -26px #5a4668aa;
+  background-image:repeating-linear-gradient(transparent 0 35px, #5a466815 35px 36px);
   background-position:0 26px;
 }
-.paper .stamp{position:absolute; top:-14px; right:16px; font-size:2.2rem; transform:rotate(8deg)}
+.paper .stamp{position:absolute; top:-14px; right:16px; font-size:2rem; transform:rotate(8deg)}
 .paper input,.paper textarea{
-  width:100%; background:transparent; border:0; outline:0; color:inherit; font:inherit; font-size:1.55rem; line-height:36px; padding:0; resize:none;
+  width:100%; background:transparent; border:0; outline:0; color:inherit; font:inherit; font-size:1.55rem; line-height:36px; padding:0; resize:none; border-radius:0
 }
-.paper input{border-bottom:1.5px dashed #00000030}
+.paper input{border-bottom:1.5px dashed #5a466830}
 .paper textarea{min-height:300px; display:block; margin:10px 0}
 .paper ::placeholder{color:inherit; opacity:.45}
 .paper .read{font-size:1.6rem; line-height:36px; white-space:pre-wrap; overflow-wrap:anywhere; margin:12px 0}
 .paper .to{font-size:1.7rem; font-weight:700}
 .paper .from{text-align:right; font-size:1.6rem; margin-top:10px}
-.count{text-align:right; font:.8rem 'Nunito'; opacity:.65}
+.count{text-align:right; font:.8rem 'Nunito'; opacity:.6}
 
-/* share + music + wall */
-.card{background:#ffffffc8; border:1.5px solid #e9d5ff; border-radius:20px; padding:18px; margin-bottom:16px}
+/* big envelope */
+.env{
+  display:block; position:relative; width:100%; max-width:440px; aspect-ratio:3/2; margin:8px auto 10px;
+  padding:0; border:0; background:none; cursor:pointer; perspective:1000px; transition:max-width .7s ease; color:var(--ink);
+}
+.env .bk{position:absolute; inset:0; border-radius:10px; background:color-mix(in srgb,var(--paper) 86%,#5a4668); box-shadow:0 24px 40px -26px #5a4668aa}
+.env .ft{position:absolute; inset:0; border-radius:10px; background:color-mix(in srgb,var(--paper) 94%,#fff); clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%); z-index:2}
+.env .fl{
+  position:absolute; left:0; right:0; top:0; height:58%; border-radius:10px 10px 0 0;
+  background:color-mix(in srgb,var(--paper) 90%,#5a4668); clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top; transition:transform .7s ease; z-index:3;
+}
+.env.open .fl{transform:rotateX(180deg); z-index:1}
+.env .seal{
+  position:absolute; left:50%; top:58%; transform:translate(-50%,-50%); width:15%; aspect-ratio:1; border-radius:50%;
+  background:#e3b5c4; display:grid; place-items:center; font-size:clamp(1rem,5vw,1.6rem); z-index:4;
+  box-shadow:0 5px 10px -5px #5a4668aa; transition:opacity .3s;
+}
+.env.open .seal{opacity:0}
+.env .addr{position:absolute; left:6%; right:6%; bottom:10%; text-align:center; font-family:var(--hand); font-size:clamp(1.3rem,5vw,1.9rem); line-height:1.1; z-index:2}
+.env .addr small{display:block; font-size:.7em; opacity:.7}
+.env.done{max-width:170px}
+.env.done .addr small{display:none}
+.hint{text-align:center; font-size:.9rem; opacity:.7; margin:0 0 20px}
+.rise{animation:rise .9s ease both}
+@keyframes rise{from{opacity:0; transform:translateY(-22px)} to{opacity:1; transform:none}}
+.inside[hidden]{display:none}
+
+/* share, music, wall */
+.card{background:#ffffffb8; border:1.5px solid #eadff0; border-radius:20px; padding:18px; margin-bottom:16px}
 .linkbox{display:flex; gap:8px; margin:10px 0}
 .linkbox input{flex:1; min-width:0}
 .music{display:flex; flex-direction:column; gap:10px}
 .music iframe{width:100%; aspect-ratio:16/9; border:0; border-radius:14px}
-.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:22px 16px}
 .mini{
-  display:block; text-decoration:none; color:var(--ink); background:var(--paper); border-radius:4px 14px 4px 14px;
-  padding:16px 14px; min-height:150px; font-family:var(--hand); box-shadow:0 12px 26px -16px #5b21b6aa; position:relative;
+  position:relative; display:block; aspect-ratio:3/2; border-radius:8px; text-decoration:none; color:var(--ink); font-family:var(--hand);
+  background:color-mix(in srgb,var(--paper) 86%,#5a4668); box-shadow:0 16px 26px -20px #5a4668aa; transition:transform .2s;
 }
-.mini:nth-child(odd){transform:rotate(-.8deg)} .mini:nth-child(even){transform:rotate(.9deg)}
+.mini::before{content:""; position:absolute; inset:0; border-radius:8px; background:color-mix(in srgb,var(--paper) 94%,#fff); clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.mini::after{content:""; position:absolute; left:0; right:0; top:0; height:58%; border-radius:8px 8px 0 0; background:color-mix(in srgb,var(--paper) 90%,#5a4668); clip-path:polygon(0 0,100% 0,50% 100%)}
+.mini .e{position:absolute; left:50%; top:58%; transform:translate(-50%,-50%); width:17%; aspect-ratio:1; border-radius:50%; background:#e3b5c4; display:grid; place-items:center; font-size:1.1rem; z-index:2; box-shadow:0 4px 8px -4px #5a4668aa}
+.mini .t{position:absolute; left:6%; right:6%; bottom:8%; text-align:center; font-size:1.25rem; line-height:1.1; z-index:2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mini:nth-child(odd){transform:rotate(-.8deg)} .mini:nth-child(even){transform:rotate(.8deg)}
 .mini:hover{transform:rotate(0) translateY(-3px)}
-.mini{transition:transform .15s}
-.mini .t{font-weight:700; font-size:1.35rem}
-.mini .s{font-size:1.2rem; line-height:1.25; margin-top:4px; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden}
-.mini .e{position:absolute; right:10px; top:6px; font-size:1.3rem}
 .empty,.err{text-align:center; padding:30px 10px}
-.err{color:#9d174d}
-.toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--plum); color:#fff; padding:10px 18px; border-radius:999px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s}
+.err{color:#9d4d6b}
+.made{text-align:center; margin-top:44px; font-size:.78rem; letter-spacing:.04em; opacity:.5}
+.toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#5a4668; color:#fff; padding:10px 18px; border-radius:999px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s}
 .toast.on{opacity:1}
-:focus-visible{outline:3px solid var(--violet); outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:focus-visible{outline:3px solid #a48cbf; outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
 </style>
 </head>
 <body>
@@ -108,18 +140,18 @@ label.chk{display:flex; gap:8px; align-items:flex-start; font-size:.9rem}
     </div>
   </nav>
   <main id="app"></main>
+  <footer class="made">made by calyx</footer>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
 const API = "/api/letters";
-const configured = true;
 
 const PAPERS = {
-  blush:{c:"#ffe4f1",n:"Blush"}, lilac:{c:"#eadcff",n:"Lilac"}, rose:{c:"#fff0f5",n:"Rose"},
-  orchid:{c:"#d9b8ff",n:"Orchid"}, night:{c:"#2b1850",n:"Midnight"}
+  blush:{c:"#f7e3e8",n:"Blush"}, lilac:{c:"#e6def3",n:"Lilac"}, rose:{c:"#fbeaee",n:"Rose"},
+  orchid:{c:"#d9c8ea",n:"Orchid"}, night:{c:"#5b4a78",n:"Dusk"}
 };
-const INKS = { plum:"#3b1a5c", violet:"#6d28d9", rose:"#be185d", ivory:"#fdf4ff" };
+const INKS = { plum:"#5a4668", violet:"#7a62a8", rose:"#b0627f", ivory:"#fbf5f3" };
 const FONTS = {
   caveat:["Caveat",'Caveat',"Handwritten"], script:["Dancing",'Dancing Script',"Script"],
   kalam:["Kalam",'Kalam',"Casual"], type:["Typed",'Special Elite',"Typewriter"]
@@ -129,37 +161,46 @@ const STICKERS = ["💌","🌸","🦋","✨","🌙","💜","🎀","🫶"];
 const $ = s => document.querySelector(s);
 const app = $("#app");
 
-function toast(m){const t=$("#toast"); t.textContent=m; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),2000)}
+function toast(m){const t=$("#toast"); t.textContent=m; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),2200)}
 function el(tag, props={}, ...kids){
   const e=document.createElement(tag);
-  for(const [k,v] of Object.entries(props)){
+  for(const [k,v] of Object.entries(props||{})){
     if(k==="class") e.className=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v);
     else if(k==="text") e.textContent=v; else e.setAttribute(k,v);
   }
   kids.flat().forEach(c=>c!=null&&e.append(c)); return e;
 }
-function _unused(){
-  const a="abcdefghjkmnpqrstuvwxyz23456789", r=crypto.getRandomValues(new Uint8Array(9));
-  return [...r].map(n=>a[n%a.length]).join("");
-}
 function ytId(url){
-  if(!url) return null;
-  const m=url.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([\w-]{11})/);
+  const m=(url||"").match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([\w-]{11})/);
   return m?m[1]:null;
 }
+const looksLikeLink=v=>/^https?:\/\//i.test(v)||/^(www\.|youtu\.be|youtube\.com|open\.spotify|soundcloud\.com)/i.test(v);
+function songEmbed(url){
+  if(!url) return null;
+  const y=ytId(url);
+  if(y&&/youtu/i.test(url)) return {src:`https://www.youtube.com/embed/${y}?autoplay=1&loop=1&playlist=${y}`,h:null};
+  const sp=url.match(/open\.spotify\.com\/(track|album|playlist|episode|show)\/([A-Za-z0-9]+)/);
+  if(sp) return {src:`https://open.spotify.com/embed/${sp[1]}/${sp[2]}`,h:sp[1]==="track"||sp[1]==="episode"?152:352};
+  if(/soundcloud\.com/i.test(url)) return {src:`https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&auto_play=true`,h:166};
+  return null;
+}
 function theme(node, l){
+  let ink=INKS[l.ink]||INKS.plum;
+  if(l.paper==="night" && (l.ink==="plum"||!l.ink)) ink=INKS.ivory;
   node.style.setProperty("--paper",(PAPERS[l.paper]||PAPERS.blush).c);
-  node.style.setProperty("--ink",INKS[l.ink]||INKS.plum);
+  node.style.setProperty("--ink",ink);
   node.style.setProperty("--hand",`'${(FONTS[l.font]||FONTS.caveat)[1]}',cursive`);
 }
-function notReady(){
-  app.replaceChildren(el("div",{class:"card err"},
-    el("b",{text:"Almost there!"}), el("p",{text:"Add your Supabase URL and key at the top of index.html, then redeploy."})));
+function openCode(value){
+  const v=value.trim();
+  const m=v.match(/[?&]l=([a-z0-9]+)/i)||v.match(/([a-z0-9]{6,20})\s*$/i);
+  const slug=m?m[1].toLowerCase():"";
+  if(!/^[a-z0-9]{6,20}$/.test(slug)) return toast("That code doesn't look right");
+  location.href="?l="+slug;
 }
 
 /* ---------- WRITE ---------- */
 function showWrite(){
-  if(!configured) return notReady();
   const st={paper:"blush",ink:"plum",font:"caveat",sticker:"💌",is_public:true};
   const paper=el("div",{class:"paper"});
   const stamp=el("div",{class:"stamp",text:st.sticker});
@@ -171,7 +212,7 @@ function showWrite(){
   paper.append(stamp,to,body,from);
   const apply=()=>{theme(paper,st); stamp.textContent=st.sticker};
 
-  const group=(label,items,key,render)=>{
+  const group=(label,items,key)=>{
     const row=el("div",{class:"row"},el("b",{text:label}));
     const btns=items.map(([val,node])=>{
       node.setAttribute("aria-pressed",String(st[key]===val));
@@ -183,100 +224,138 @@ function showWrite(){
   const paperRow=group("Paper",Object.entries(PAPERS).map(([k,v])=>[k,el("button",{class:"sw",type:"button","aria-label":v.n,title:v.n,style:`background:${v.c}`})]),"paper");
   const inkRow=group("Ink",Object.entries(INKS).map(([k,c])=>[k,el("button",{class:"sw",type:"button","aria-label":k+" ink",title:k,style:`background:${c}`})]),"ink");
   const fontRow=group("Writing",Object.entries(FONTS).map(([k,f])=>[k,el("button",{class:"opt",type:"button",style:`font-family:'${f[1]}'`,text:f[2]})]),"font");
-  const stkRow=group("Sticker",STICKERS.map(s=>[s,el("button",{class:"opt stk",type:"button","aria-label":"Sticker "+s,text:s})]),"sticker");
+  const stkRow=group("Seal",STICKERS.map(s=>[s,el("button",{class:"opt stk",type:"button","aria-label":"Seal "+s,text:s})]),"sticker");
 
-  const music=el("input",{type:"url",placeholder:"YouTube link for music (optional)"});
+  const music=el("input",{type:"text",placeholder:"Song: paste a link or type a name (optional)","aria-label":"Song",autocapitalize:"off"});
+  const musicHelp=el("div",{class:"count",style:"text-align:left",text:"Links from YouTube, Spotify or SoundCloud play right in the letter. A song name works too, and readers get a button to find it."});
   const pub=el("input",{type:"checkbox",checked:"checked"});
   pub.addEventListener("change",()=>st.is_public=pub.checked);
-  const send=el("button",{class:"pill solid",type:"button",text:"Create letter link"});
+  const send=el("button",{class:"pill solid",type:"button",text:"Seal it and get the link"});
 
   send.addEventListener("click",async()=>{
     if(!body.value.trim()) return toast("Write something first 💌");
-    if(music.value.trim() && !ytId(music.value)) return toast("That doesn't look like a YouTube link");
+    const song=music.value.trim();
+    const isLink=song&&looksLikeLink(song);
+    if(isLink&&!songEmbed(song)) return toast("I can play YouTube, Spotify or SoundCloud links");
     send.disabled=true; send.textContent="Sealing…";
     const row={to_name:to.value.trim(),from_name:from.value.trim(),body:body.value.trim(),
-      paper:st.paper,ink:st.ink,font:st.font,sticker:st.sticker,music_url:music.value.trim(),is_public:st.is_public};
+      paper:st.paper,ink:st.ink,font:st.font,sticker:st.sticker,music_url:isLink?song:"",music_title:song&&!isLink?song:"",is_public:st.is_public};
     try{
       const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(row)});
       if(!r.ok) throw new Error(await r.text());
       const {slug}=await r.json();
       showShare(slug);
-    }catch(e){console.error(e); toast("Couldn't send. Try again?"); send.disabled=false; send.textContent="Create letter link"}
+    }catch(e){console.error(e); toast("Couldn't send. Try again?"); send.disabled=false; send.textContent="Seal it and get the link"}
   });
+
+  const codeIn=el("input",{type:"text",placeholder:"Enter letter code",autocapitalize:"off",autocomplete:"off","aria-label":"Letter code"});
+  codeIn.addEventListener("keydown",e=>{if(e.key==="Enter") openCode(codeIn.value)});
+  const codeCard=el("div",{class:"codecard"},el("span",{text:"Got a letter code?"}),codeIn,
+    el("button",{class:"pill",type:"button",text:"Open",onclick:()=>openCode(codeIn.value)}));
 
   apply();
   app.replaceChildren(
-    el("h1",{text:"Write a letter. Send it with a link."}),
-    el("p",{class:"sub",text:"Pick your paper, write your heart out, add a song. We'll make a link you can send to anyone."}),
+    el("h1",{text:"Write a letter. Send it in an envelope."}),
+    el("p",{class:"sub",text:"Pick your paper, write what you need to say, and add a song. You'll get a link to send."}),
+    codeCard,
     el("div",{class:"tools"},paperRow,inkRow,fontRow,stkRow,
-      el("div",{class:"row"},music),
-      el("label",{class:"chk"},pub,el("span",{text:"Show this letter on the public Letter wall"}))),
+      el("div",{},music,musicHelp),
+      el("label",{class:"chk"},pub,el("span",{text:"Show this letter's envelope on the public Letter wall"}))),
     paper,count,el("div",{class:"row",style:"margin-top:14px"},send)
   );
 }
 
 function showShare(slug){
   const url=location.origin+location.pathname+"?l="+slug;
+  const copyFn=(val,input)=>async()=>{
+    try{await navigator.clipboard.writeText(val); toast("Copied 💜")}catch{input.select(); toast("Press copy on your keyboard")}};
   const box=el("input",{type:"text",readonly:"readonly",value:url});
-  box.addEventListener("focus",()=>box.select());
-  const copy=el("button",{class:"pill solid",type:"button",text:"Copy",onclick:async()=>{
-    try{await navigator.clipboard.writeText(url); toast("Link copied 💜")}catch{box.select(); toast("Press copy on your keyboard")}}});
-  const kids=[el("h1",{text:"Your letter is ready 💌"}),
-    el("div",{class:"card"},el("b",{text:"Send this link to whoever should read it:"}),el("div",{class:"linkbox"},box,copy),
-      el("div",{class:"row"},
+  const codeBox=el("input",{type:"text",readonly:"readonly",value:slug});
+  [box,codeBox].forEach(b=>b.addEventListener("focus",()=>b.select()));
+  app.replaceChildren(
+    el("h1",{text:"Your letter is sealed 💌"}),
+    el("div",{class:"card"},
+      el("b",{text:"Send this link:"}),
+      el("div",{class:"linkbox"},box,el("button",{class:"pill solid",type:"button",text:"Copy",onclick:copyFn(url,box)})),
+      el("b",{text:"Or give them this code to enter on the homepage:"}),
+      el("div",{class:"linkbox"},codeBox,el("button",{class:"pill",type:"button",text:"Copy",onclick:copyFn(slug,codeBox)})),
+      el("div",{class:"row",style:"margin-top:12px"},
         el("a",{class:"pill",href:url,text:"Open letter"}),
         navigator.share?el("button",{class:"pill",type:"button",text:"Share…",onclick:()=>navigator.share({title:"A letter for you",url}).catch(()=>{})}):null,
-        el("a",{class:"pill",href:"./",text:"Write another"})))];
-  app.replaceChildren(...kids);
+        el("a",{class:"pill",href:"./",text:"Write another"})))
+  );
   window.scrollTo(0,0);
 }
 
 /* ---------- READ ---------- */
 async function showLetter(slug){
-  if(!configured) return notReady();
-  app.replaceChildren(el("div",{class:"empty",text:"Opening your letter…"}));
+  app.replaceChildren(el("div",{class:"empty",text:"Fetching your letter…"}));
   try{
     const r=await fetch(`${API}/${encodeURIComponent(slug)}`);
-    if(r.status===404) return app.replaceChildren(el("div",{class:"card empty"},el("b",{text:"We couldn't find that letter."}),el("p",{text:"Check the link, or write a new one."}),el("a",{class:"pill solid",href:"./",text:"Write a letter"})));
+    if(r.status===404) return app.replaceChildren(el("div",{class:"card empty"},el("b",{text:"We couldn't find that letter."}),el("p",{text:"Check the code, or write a new one."}),el("a",{class:"pill solid",href:"./",text:"Write a letter"})));
     if(!r.ok) throw new Error(await r.text());
     const l=await r.json();
-    if(!l) return app.replaceChildren(el("div",{class:"card empty"},el("b",{text:"We couldn't find that letter."}),el("p",{text:"Check the link, or write a new one."}),el("a",{class:"pill solid",href:"./",text:"Write a letter"})));
+
     const paper=el("div",{class:"paper"},
       el("div",{class:"stamp",text:l.sticker||"💌"}),
       l.to_name?el("div",{class:"to",text:"Dear "+l.to_name+","}):null,
       el("div",{class:"read",text:l.body}),
       el("div",{class:"from",text:l.from_name?"— "+l.from_name:"— someone who cares"}));
     theme(paper,l);
-    const out=[paper];
-    const id=ytId(l.music_url);
-    if(id){
+
+    const inside=el("div",{class:"inside",hidden:"hidden"},paper);
+    const emb=songEmbed(l.music_url);
+    if(emb){
       const holder=el("div",{class:"music"});
-      const btn=el("button",{class:"pill solid",type:"button",text:"♪ Play music while you read",onclick:()=>{
-        holder.replaceChildren(el("iframe",{src:`https://www.youtube.com/embed/${id}?autoplay=1&loop=1&playlist=${id}`,allow:"autoplay; encrypted-media",title:"Music"}))}});
-      holder.append(btn); out.push(el("div",{class:"card"},holder));
+      holder.append(el("button",{class:"pill solid",type:"button",text:"♪ Play music while you read",onclick:()=>{
+        const f=el("iframe",{src:emb.src,allow:"autoplay; encrypted-media",title:"Music"});
+        if(emb.h){f.style.aspectRatio="auto"; f.style.height=emb.h+"px"}
+        holder.replaceChildren(f)}}));
+      inside.append(el("div",{class:"card"},holder));
+    }else if(l.music_title){
+      const t=encodeURIComponent(l.music_title);
+      inside.append(el("div",{class:"card"},
+        el("div",{text:"♪ "+l.music_title,style:"font-weight:700;margin-bottom:10px;overflow-wrap:anywhere"}),
+        el("div",{class:"row"},
+          el("a",{class:"pill solid",href:"https://www.youtube.com/results?search_query="+t,target:"_blank",rel:"noopener",text:"Find on YouTube"}),
+          el("a",{class:"pill",href:"https://open.spotify.com/search/"+t,target:"_blank",rel:"noopener",text:"Find on Spotify"}))));
     }
-    out.push(el("div",{class:"row"},el("a",{class:"pill solid",href:"./",text:"Write your own letter"}),el("a",{class:"pill",href:"?wall",text:"Read the Letter wall"})));
-    app.replaceChildren(...out);
+    inside.append(el("div",{class:"row"},
+      el("a",{class:"pill solid",href:"./",text:"Write your own letter"}),
+      el("a",{class:"pill",href:"?wall",text:"Read the Letter wall"})));
+
+    const env=el("button",{class:"env",type:"button","aria-label":"Open the envelope"},
+      el("span",{class:"bk"}),el("span",{class:"ft"}),el("span",{class:"fl"}),
+      el("span",{class:"seal",text:l.sticker||"💌"}),
+      el("span",{class:"addr"},l.to_name?"For "+l.to_name:"For you",
+        l.from_name?el("small",{text:"from "+l.from_name}):null));
+    theme(env,l);
+    const hint=el("p",{class:"hint",text:"Tap the envelope to open it"});
+    let opened=false;
+    env.addEventListener("click",()=>{
+      if(opened) return; opened=true;
+      env.classList.add("open"); hint.remove();
+      setTimeout(()=>{env.classList.add("done"); inside.hidden=false; inside.classList.add("rise")},700);
+    });
+    app.replaceChildren(env,hint,inside);
   }catch(e){console.error(e); app.replaceChildren(el("div",{class:"card err",text:"Couldn't load the letter. Check your connection and refresh."}))}
 }
 
 /* ---------- WALL ---------- */
 async function showWall(){
-  if(!configured) return notReady();
-  app.replaceChildren(el("h1",{text:"Letter wall"}),el("div",{class:"empty",text:"Loading letters…"}));
+  app.replaceChildren(el("h1",{text:"Letter wall"}),el("div",{class:"empty",text:"Gathering envelopes…"}));
   try{
     const r=await fetch(API);
     if(!r.ok) throw new Error(await r.text());
     const rows=await r.json();
     const grid=el("div",{class:"grid"});
     rows.forEach(l=>{
-      const a=el("a",{class:"mini",href:"?l="+l.slug},
+      const a=el("a",{class:"mini",href:"?l="+l.slug,"aria-label":"Open letter"+(l.to_name?" for "+l.to_name:"")},
         el("span",{class:"e",text:l.sticker||"💌"}),
-        el("div",{class:"t",text:l.to_name?"Dear "+l.to_name:"Dear you"}),
-        el("div",{class:"s",text:l.body}));
+        el("div",{class:"t",text:l.to_name?"For "+l.to_name:"For you"}));
       theme(a,l); grid.append(a);
     });
-    app.replaceChildren(el("h1",{text:"Letter wall"}),el("p",{class:"sub",text:"Letters people chose to share. Tap one to read it."}),
+    app.replaceChildren(el("h1",{text:"Letter wall"}),el("p",{class:"sub",text:"Envelopes people chose to share. Tap one to open it."}),
       rows.length?grid:el("div",{class:"card empty"},el("p",{text:"No letters yet. Be the first."}),el("a",{class:"pill solid",href:"./",text:"Write a letter"})));
   }catch(e){console.error(e); app.replaceChildren(el("div",{class:"card err",text:"Couldn't load the wall. Refresh to try again."}))}
 }
