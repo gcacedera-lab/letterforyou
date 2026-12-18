@@ -42,6 +42,17 @@ export default async (req) => {
       return letter ? json(letter) : json({ error: "not found" }, 404);
     }
 
+    // Delete a letter (owner only, needs the ADMIN_KEY secret)
+    if (req.method === "DELETE" && slug) {
+      const key = Netlify.env.get("ADMIN_KEY");
+      if (!key || req.headers.get("x-admin-key") !== key) return json({ error: "forbidden" }, 403);
+      if (!/^[a-z0-9]{6,20}$/.test(slug)) return json({ error: "not found" }, 404);
+      await store.delete("l-" + slug);
+      const wall = (await store.get("wall-index", { type: "json" })) || [];
+      await store.setJSON("wall-index", wall.filter((w) => w.slug !== slug));
+      return json({ ok: true });
+    }
+
     // Letter wall: newest public letters
     if (req.method === "GET") {
       const wall = (await store.get("wall-index", { type: "json" })) || [];
