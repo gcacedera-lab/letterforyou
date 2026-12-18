@@ -63,7 +63,8 @@ export default async (req) => {
         font: pick(input.font, FONTS),
         sticker: clean(input.sticker, 8),
         music_url: cleanMusic(input.music_url),
-        music_title: clean(input.music_title, 100),
+        music_title: clean(input.music_title, 120),
+        music_itunes: /^\d{3,15}$/.test(String(input.music_itunes ?? "")) ? String(input.music_itunes) : "",
         is_public: input.is_public !== false,
         created_at: new Date().toISOString(),
       };
