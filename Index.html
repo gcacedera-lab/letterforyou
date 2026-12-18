@@ -52,6 +52,20 @@ input[type=text],input[type=url]{
   width:100%; border:1.5px solid #e1d6ee; border-radius:12px; padding:10px 12px; font:inherit; background:#fff; color:var(--text)
 }
 label.chk{display:flex; gap:8px; align-items:flex-start; font-size:.9rem}
+.results{display:grid; gap:6px; margin-top:8px}
+.resrow{display:flex; gap:8px; align-items:center; background:#fff; border:1.5px solid #e6dcf1; border-radius:14px; padding:6px}
+.res-pick{flex:1; display:flex; gap:10px; align-items:center; text-align:left; background:none; border:0; padding:0; cursor:pointer; color:inherit; font:inherit; min-width:0}
+.res-pick img{width:48px; height:48px; border-radius:8px; object-fit:cover; background:#eee7f3; flex:none}
+.res-pick .meta{min-width:0}
+.res-pick b,.res-pick small{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.res-pick small{opacity:.7}
+.chip{display:flex; justify-content:space-between; align-items:center; gap:8px; background:#fff; border:1.5px solid #e6dcf1; border-radius:14px; padding:10px 12px; font-weight:700; overflow-wrap:anywhere}
+.chip[hidden]{display:none}
+.song{display:flex; align-items:center; gap:12px}
+.song img{width:60px; height:60px; border-radius:10px; object-fit:cover; flex:none; background:#eee7f3}
+.song .meta{flex:1; min-width:0}
+.song .meta b,.song .meta small{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.song .meta small{opacity:.7}
 .codecard{display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#ffffff80; border:1.5px dashed #d8cce6; border-radius:16px; padding:10px 12px; margin-bottom:20px}
 .codecard span{font-size:.92rem; flex:1 1 150px}
 .codecard input{flex:2 1 150px; min-width:0}
@@ -290,19 +304,62 @@ function showWrite(){
   const stkRow=group("Seal",STICKERS.map(s=>[s,el("button",{class:"opt stk",type:"button","aria-label":"Seal "+s,text:s})]),"sticker");
 
   const music=el("input",{type:"text",placeholder:"Song: paste a link or type a name (optional)","aria-label":"Song",autocapitalize:"off"});
-  const musicHelp=el("div",{class:"count",style:"text-align:left",text:"Links from YouTube, Spotify or SoundCloud play right in the letter. A song name works too, and readers get a button to find it."});
+  const musicHelp=el("div",{class:"count",style:"text-align:left",text:"Type a song name and pick it. Readers hear a 30-second preview when they open the envelope. You can also paste a YouTube, Spotify or SoundCloud link."});
+  const results=el("div",{class:"results"});
+  const chip=el("div",{class:"chip",hidden:"hidden"});
+  let picked=null, timer=null, prevAudio=null;
+  const stopPrev=()=>{if(prevAudio){prevAudio.pause(); prevAudio=null} document.querySelectorAll(".pv").forEach(b=>b.textContent="▶")};
+  const note=t=>el("div",{class:"count",style:"text-align:left",text:t});
+  const resRow=t=>{
+    const play=el("button",{class:"opt pv",type:"button","aria-label":"Hear preview",text:"▶"});
+    play.addEventListener("click",()=>{
+      if(prevAudio&&prevAudio._id===t.trackId){stopPrev(); return}
+      stopPrev();
+      prevAudio=new Audio(t.previewUrl); prevAudio._id=t.trackId;
+      prevAudio.play().catch(()=>{}); play.textContent="❚❚";
+      prevAudio.addEventListener("ended",()=>play.textContent="▶");
+    });
+    const pick=el("button",{class:"res-pick",type:"button"},
+      el("img",{src:(t.artworkUrl100||"").replace("100x100","120x120"),alt:"",loading:"lazy"}),
+      el("span",{class:"meta"},el("b",{text:t.trackName}),el("small",{text:t.artistName})));
+    pick.addEventListener("click",()=>{
+      stopPrev(); picked={id:t.trackId,title:t.trackName,artist:t.artistName};
+      results.replaceChildren(); music.hidden=true; musicHelp.hidden=true; chip.hidden=false;
+      chip.replaceChildren(el("span",{text:"♪ "+picked.title+" — "+picked.artist}),
+        el("button",{class:"opt",type:"button","aria-label":"Remove song",text:"✕",onclick:()=>{
+          picked=null; chip.hidden=true; music.hidden=false; musicHelp.hidden=false; music.value=""; music.focus()}}));
+    });
+    return el("div",{class:"resrow"},pick,play);
+  };
+  async function searchSongs(v){
+    results.replaceChildren(note("Searching…"));
+    try{
+      const r=await fetch("https://itunes.apple.com/search?media=music&entity=song&limit=10&term="+encodeURIComponent(v));
+      const d=await r.json();
+      if(music.value.trim()!==v) return;
+      const list=(d.results||[]).filter(x=>x.previewUrl).slice(0,5);
+      results.replaceChildren(...(list.length?list.map(resRow):[note("No previews found. You can still send the name, and readers get a button to find it.")]));
+    }catch(e){console.error(e); results.replaceChildren(note("Couldn't search right now. You can still send the name."))}
+  }
+  music.addEventListener("input",()=>{
+    clearTimeout(timer); stopPrev(); results.replaceChildren();
+    const v=music.value.trim();
+    if(v.length<2||looksLikeLink(v)) return;
+    timer=setTimeout(()=>searchSongs(v),400);
+  });
   const pub=el("input",{type:"checkbox",checked:"checked"});
   pub.addEventListener("change",()=>st.is_public=pub.checked);
   const send=el("button",{class:"pill solid",type:"button",text:"Seal it and get the link"});
 
   send.addEventListener("click",async()=>{
     if(!body.value.trim()) return toast("Write something first 💌");
+    stopPrev();
     const song=music.value.trim();
-    const isLink=song&&looksLikeLink(song);
+    const isLink=!picked&&song&&looksLikeLink(song);
     if(isLink&&!songEmbed(song)) return toast("I can play YouTube, Spotify or SoundCloud links");
     send.disabled=true; send.textContent="Sealing…";
     const row={to_name:to.value.trim(),from_name:from.value.trim(),body:body.value.trim(),
-      paper:st.paper,ink:st.ink,font:st.font,sticker:st.sticker,music_url:isLink?song:"",music_title:song&&!isLink?song:"",is_public:st.is_public};
+      paper:st.paper,ink:st.ink,font:st.font,sticker:st.sticker,music_url:isLink?song:"",music_title:picked?picked.title+" — "+picked.artist:(song&&!isLink?song:""),music_itunes:picked?String(picked.id):"",is_public:st.is_public};
     try{
       const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(row)});
       if(!r.ok) throw new Error(await r.text());
@@ -322,7 +379,7 @@ function showWrite(){
     el("p",{class:"sub",text:"Pick your paper, write what you need to say, and add a song. You'll get a link to send."}),
     codeCard,
     el("div",{class:"tools"},paperRow,inkRow,fontRow,stkRow,
-      el("div",{},music,musicHelp),
+      el("div",{},music,musicHelp,results,chip),
       el("label",{class:"chk"},pub,el("span",{text:"Show this letter's envelope on the public Letter wall"}))),
     paper,count,el("div",{class:"row",style:"margin-top:14px"},send)
   );
@@ -359,6 +416,17 @@ async function showLetter(slug){
     if(!r.ok) throw new Error(await r.text());
     const l=await r.json();
 
+    let prev=null;
+    if(l.music_itunes){
+      try{
+        const lr=await fetch("https://itunes.apple.com/lookup?id="+encodeURIComponent(l.music_itunes));
+        const t=((await lr.json()).results||[])[0];
+        if(t&&t.previewUrl) prev={url:t.previewUrl,title:t.trackName,artist:t.artistName,art:(t.artworkUrl100||"").replace("100x100","200x200")};
+      }catch(e){console.error(e)}
+    }
+    let audio=null;
+    if(prev){audio=new Audio(prev.url); audio.loop=true; audio.volume=.85}
+
     const paper=el("div",{class:"paper"},
       el("div",{class:"stamp",text:l.sticker||"💌"}),
       l.to_name?el("div",{class:"to",text:"Dear "+l.to_name+","}):null,
@@ -368,7 +436,16 @@ async function showLetter(slug){
 
     const inside=el("div",{class:"inside",hidden:"hidden"},paper);
     const emb=songEmbed(l.music_url);
-    if(emb){
+    if(prev){
+      const btn=el("button",{class:"pill solid",type:"button",text:"▶ Play"});
+      btn.addEventListener("click",()=>{audio.paused?audio.play().catch(()=>{}):audio.pause()});
+      audio.addEventListener("play",()=>btn.textContent="❚❚ Pause");
+      audio.addEventListener("pause",()=>btn.textContent="▶ Play");
+      inside.append(el("div",{class:"card song"},
+        el("img",{src:prev.art,alt:""}),
+        el("div",{class:"meta"},el("b",{text:prev.title}),el("small",{text:prev.artist+" · 30-second preview"})),
+        btn));
+    }else if(emb){
       const holder=el("div",{class:"music"});
       holder.append(el("button",{class:"pill solid",type:"button",text:"♪ Play music while you read",onclick:()=>{
         const f=el("iframe",{src:emb.src,allow:"autoplay; encrypted-media",title:"Music"});
@@ -394,11 +471,12 @@ async function showLetter(slug){
         l.from_name?el("small",{text:"from "+l.from_name}):null));
     theme(env,l);
     const stage=el("div",{class:"stage"},env);
-    const hint=el("p",{class:"hint",text:"Tap the envelope to open it ♡"});
+    const hint=el("p",{class:"hint",text:prev?"Tap the envelope to open it ♡ (music will play)":"Tap the envelope to open it ♡"});
     let opened=false;
     env.addEventListener("click",()=>{
       if(opened) return; opened=true;
       hint.remove();
+      if(audio) audio.play().catch(()=>{});
       env.classList.add("wig","pop"); burst(env,l.sticker);
       setTimeout(()=>env.classList.add("open"),250);
       setTimeout(()=>env.classList.add("out"),800);
