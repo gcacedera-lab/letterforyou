@@ -268,6 +268,20 @@ function petals(seal){
   }
   document.body.append(box); setTimeout(()=>box.remove(),8500);
 }
+const getAdmin=()=>{try{return localStorage.getItem("dsAdmin")||""}catch{return ""}};
+function showAdmin(){
+  const has=!!getAdmin();
+  const inp=el("input",{type:"password",placeholder:"Admin key","aria-label":"Admin key",autocomplete:"off"});
+  const save=el("button",{class:"pill solid",type:"button",text:"Save key",onclick:()=>{
+    const v=inp.value.trim(); if(!v) return toast("Type your admin key");
+    try{localStorage.setItem("dsAdmin",v)}catch{return toast("Couldn't save the key on this browser")}
+    toast("Admin mode on 💜"); setTimeout(()=>location.href="?wall",700)}});
+  const out=el("button",{class:"pill",type:"button",text:"Turn off admin mode",onclick:()=>{
+    try{localStorage.removeItem("dsAdmin")}catch{} toast("Admin mode off"); setTimeout(()=>location.href="./",700)}});
+  app.replaceChildren(el("h1",{text:"Admin"}),
+    el("p",{class:"sub",text:has?"Admin mode is on for this browser. Open any letter to see its delete button.":"Enter your admin key to get a delete button on every letter, on this browser only."}),
+    el("div",{class:"card"},inp,el("div",{class:"row",style:"margin-top:10px"},save,has?out:null)));
+}
 function openCode(value){
   const v=value.trim();
   const m=v.match(/[?&]l=([a-z0-9]+)/i)||v.match(/([a-z0-9]{6,20})\s*$/i);
@@ -460,9 +474,19 @@ async function showLetter(slug){
           el("a",{class:"pill solid",href:"https://www.youtube.com/results?search_query="+t,target:"_blank",rel:"noopener",text:"Find on YouTube"}),
           el("a",{class:"pill",href:"https://open.spotify.com/search/"+t,target:"_blank",rel:"noopener",text:"Find on Spotify"}))));
     }
+    const delBtn=getAdmin()?el("button",{class:"pill",type:"button",text:"Delete this letter",style:"color:#9d4d6b;border-color:#e3b5c4",onclick:async()=>{
+      if(!confirm("Delete this letter for good?")) return;
+      try{
+        const dr=await fetch(`${API}/${encodeURIComponent(slug)}`,{method:"DELETE",headers:{"x-admin-key":getAdmin()}});
+        if(dr.status===403){try{localStorage.removeItem("dsAdmin")}catch{} return toast("Wrong admin key. Admin mode turned off.")}
+        if(!dr.ok) throw new Error(await dr.text());
+        toast("Letter deleted"); setTimeout(()=>location.href="?wall",800);
+      }catch(e){console.error(e); toast("Couldn't delete. Try again?")}
+    }}):null;
     inside.append(el("div",{class:"row"},
       el("a",{class:"pill solid",href:"./",text:"Write your own letter"}),
-      el("a",{class:"pill",href:"?wall",text:"Read the Letter wall"})));
+      el("a",{class:"pill",href:"?wall",text:"Read the Letter wall"}),
+      delBtn));
 
     const env=el("button",{class:"env",type:"button","aria-label":"Open the envelope"},
       el("span",{class:"bk"}),el("span",{class:"fl"}),el("span",{class:"ltr"}),el("span",{class:"ft"}),
@@ -513,6 +537,7 @@ async function showWall(){
 const q=new URLSearchParams(location.search);
 if(q.get("l")) showLetter(q.get("l"));
 else if(q.has("wall")) showWall();
+else if(q.has("admin")) showAdmin();
 else showWrite();
 </script>
 </body>
