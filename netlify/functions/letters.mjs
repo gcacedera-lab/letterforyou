@@ -14,6 +14,19 @@ const json = (data, status = 200) =>
   });
 
 const clean = (v, max) => String(v ?? "").trim().slice(0, max);
+
+// Accept YouTube, Spotify or SoundCloud links; return a cleaned link or ""
+function cleanMusic(raw) {
+  const v = clean(raw, 300);
+  if (!v) return "";
+  const yt = v.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([\w-]{11})/);
+  if (yt && /youtube\.com|youtu\.be/i.test(v)) return `https://www.youtube.com/watch?v=${yt[1]}`;
+  const sp = v.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode|show)\/([A-Za-z0-9]{10,30})/);
+  if (sp) return `https://open.spotify.com/${sp[1]}/${sp[2]}`;
+  const sc = v.match(/^https?:\/\/(?:www\.|m\.)?soundcloud\.com\/([\w-]+)\/([\w-]+)(?:\/([\w-]+))?/i);
+  if (sc) return "https://soundcloud.com/" + sc.slice(1).filter(Boolean).join("/");
+  return "";
+}
 const pick = (v, list) => (list.includes(v) ? v : list[0]);
 
 export default async (req) => {
@@ -41,9 +54,6 @@ export default async (req) => {
       const body = clean(input.body, 3000);
       if (!body) return json({ error: "Letter is empty" }, 400);
 
-      const music = clean(input.music_url, 200);
-      const yt = music.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([\w-]{11})/);
-
       const letter = {
         to_name: clean(input.to_name, 60),
         from_name: clean(input.from_name, 60),
@@ -52,7 +62,8 @@ export default async (req) => {
         ink: pick(input.ink, INKS),
         font: pick(input.font, FONTS),
         sticker: clean(input.sticker, 8),
-        music_url: yt ? `https://www.youtube.com/watch?v=${yt[1]}` : "",
+        music_url: cleanMusic(input.music_url),
+        music_title: clean(input.music_title, 100),
         is_public: input.is_public !== false,
         created_at: new Date().toISOString(),
       };
