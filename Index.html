@@ -89,19 +89,52 @@ label.chk{display:flex; gap:8px; align-items:flex-start; font-size:.9rem}
   transform-origin:top; transition:transform .7s ease; z-index:3;
 }
 .env.open .fl{transform:rotateX(180deg); z-index:1}
-.env .seal{
-  position:absolute; left:50%; top:58%; transform:translate(-50%,-50%); width:15%; aspect-ratio:1; border-radius:50%;
-  background:#e3b5c4; display:grid; place-items:center; font-size:clamp(1rem,5vw,1.6rem); z-index:4;
-  box-shadow:0 5px 10px -5px #5a4668aa; transition:opacity .3s;
-}
+.env .fl{transition:transform .8s cubic-bezier(.25,1.2,.4,1)}
+.env .seal{animation:beat 2.2s ease-in-out infinite}
+.env.pop .seal{animation:pop .5s ease forwards}
 .env.open .seal{opacity:0}
 .env .addr{position:absolute; left:6%; right:6%; bottom:10%; text-align:center; font-family:var(--hand); font-size:clamp(1.3rem,5vw,1.9rem); line-height:1.1; z-index:2}
 .env .addr small{display:block; font-size:.7em; opacity:.7}
+.env .ltr{
+  position:absolute; left:7%; right:7%; top:6%; bottom:6%; border-radius:6px; z-index:1;
+  background-color:color-mix(in srgb,var(--paper) 94%,#fff);
+  background-image:repeating-linear-gradient(transparent 0 15px,#5a466818 15px 16px);
+  box-shadow:0 4px 14px -6px #5a466866;
+  transition:transform 1.1s cubic-bezier(.2,.8,.25,1), opacity .5s ease;
+}
+.env.out .ltr{transform:translateY(-52%)}
+.env.done .ltr{opacity:0}
 .env.done{max-width:170px}
 .env.done .addr small{display:none}
-.hint{text-align:center; font-size:.9rem; opacity:.7; margin:0 0 20px}
-.rise{animation:rise .9s ease both}
-@keyframes rise{from{opacity:0; transform:translateY(-22px)} to{opacity:1; transform:none}}
+.stage{padding-top:min(34vw,150px); transition:padding-top .8s ease}
+.stage.done{padding-top:0}
+.env:not(.open):not(.wig){animation:bob 3.4s ease-in-out infinite}
+.env.wig{animation:wiggle .5s ease}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)} 20%{transform:rotate(-3deg)} 45%{transform:rotate(2.5deg)} 70%{transform:rotate(-1.5deg)}}
+@keyframes beat{50%{transform:translate(-50%,-50%) scale(1.1)}}
+@keyframes pop{
+  0%{transform:translate(-50%,-50%) scale(1)}
+  40%{transform:translate(-50%,-50%) scale(1.45) rotate(14deg)}
+  100%{transform:translate(-50%,-50%) scale(.3) rotate(-20deg); opacity:0}
+}
+.hint{text-align:center; font-size:.9rem; margin:0 0 20px; animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.75} 50%{opacity:.35}}
+.spark{position:absolute; left:50%; top:58%; z-index:6; pointer-events:none; font-size:1.1rem; animation:spark 1.1s ease-out forwards}
+@keyframes spark{
+  from{transform:translate(-50%,-50%) scale(.4); opacity:1}
+  to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(var(--r)); opacity:0}
+}
+.petals{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50}
+.petal{position:absolute; top:-8vh; animation:fall var(--d) linear forwards}
+@keyframes fall{
+  0%{transform:translate(0,0) rotate(0); opacity:0}
+  10%{opacity:1}
+  85%{opacity:1}
+  100%{transform:translate(var(--sx),112vh) rotate(var(--rot)); opacity:0}
+}
+.rise{animation:rise 1s cubic-bezier(.2,.8,.25,1) both}
+@keyframes rise{from{opacity:0; transform:translateY(34px) scale(.97)} to{opacity:1; transform:none}}
 .inside[hidden]{display:none}
 
 /* share, music, wall */
@@ -190,6 +223,36 @@ function theme(node, l){
   node.style.setProperty("--paper",(PAPERS[l.paper]||PAPERS.blush).c);
   node.style.setProperty("--ink",ink);
   node.style.setProperty("--hand",`'${(FONTS[l.font]||FONTS.caveat)[1]}',cursive`);
+}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const calm=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function burst(env,seal){
+  if(calm()) return;
+  const set=["✨","💜","🌸",seal||"💌"];
+  for(let i=0;i<12;i++){
+    const a=(i/12)*Math.PI*2+rnd(-.2,.2), d=rnd(60,130);
+    const sp=el("span",{class:"spark",text:set[i%set.length]});
+    sp.style.setProperty("--dx",Math.cos(a)*d+"px");
+    sp.style.setProperty("--dy",(Math.sin(a)*d-20)+"px");
+    sp.style.setProperty("--r",rnd(-60,60)+"deg");
+    env.append(sp); setTimeout(()=>sp.remove(),1300);
+  }
+}
+function petals(seal){
+  if(calm()) return;
+  const set=["🌸","✨","💜",seal||"💌"];
+  const box=el("div",{class:"petals","aria-hidden":"true"});
+  for(let i=0;i<16;i++){
+    const p=el("span",{class:"petal",text:set[i%set.length]});
+    p.style.left=rnd(0,100)+"%";
+    p.style.fontSize=rnd(.9,1.6)+"rem";
+    p.style.animationDelay=rnd(0,1.2)+"s";
+    p.style.setProperty("--d",rnd(3.5,6)+"s");
+    p.style.setProperty("--sx",rnd(-70,70)+"px");
+    p.style.setProperty("--rot",rnd(-240,240)+"deg");
+    box.append(p);
+  }
+  document.body.append(box); setTimeout(()=>box.remove(),8500);
 }
 function openCode(value){
   const v=value.trim();
@@ -325,19 +388,27 @@ async function showLetter(slug){
       el("a",{class:"pill",href:"?wall",text:"Read the Letter wall"})));
 
     const env=el("button",{class:"env",type:"button","aria-label":"Open the envelope"},
-      el("span",{class:"bk"}),el("span",{class:"ft"}),el("span",{class:"fl"}),
+      el("span",{class:"bk"}),el("span",{class:"fl"}),el("span",{class:"ltr"}),el("span",{class:"ft"}),
       el("span",{class:"seal",text:l.sticker||"💌"}),
       el("span",{class:"addr"},l.to_name?"For "+l.to_name:"For you",
         l.from_name?el("small",{text:"from "+l.from_name}):null));
     theme(env,l);
-    const hint=el("p",{class:"hint",text:"Tap the envelope to open it"});
+    const stage=el("div",{class:"stage"},env);
+    const hint=el("p",{class:"hint",text:"Tap the envelope to open it ♡"});
     let opened=false;
     env.addEventListener("click",()=>{
       if(opened) return; opened=true;
-      env.classList.add("open"); hint.remove();
-      setTimeout(()=>{env.classList.add("done"); inside.hidden=false; inside.classList.add("rise")},700);
+      hint.remove();
+      env.classList.add("wig","pop"); burst(env,l.sticker);
+      setTimeout(()=>env.classList.add("open"),250);
+      setTimeout(()=>env.classList.add("out"),800);
+      setTimeout(()=>{
+        env.classList.add("done"); stage.classList.add("done");
+        inside.hidden=false; inside.classList.add("rise"); petals(l.sticker);
+        setTimeout(()=>inside.scrollIntoView({behavior:"smooth",block:"start"}),250);
+      },1900);
     });
-    app.replaceChildren(env,hint,inside);
+    app.replaceChildren(stage,hint,inside);
   }catch(e){console.error(e); app.replaceChildren(el("div",{class:"card err",text:"Couldn't load the letter. Check your connection and refresh."}))}
 }
 
